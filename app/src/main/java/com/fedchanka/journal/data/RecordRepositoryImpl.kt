@@ -1,14 +1,61 @@
 package com.fedchanka.journal.data
 
-import android.content.Context
 import android.net.Uri
-import android.widget.Toast
+import androidx.core.net.toFile
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.fedchanka.journal.RecordQueries
 import com.fedchanka.journal.domain.RecordRepository
+import com.fedchanka.journal.domain.model.Recording
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import java.util.UUID
+import com.fedchanka.journal.Record as DbRecord
 
 class RecordRepositoryImpl(
-    private val context: Context
+    private val recordQueries: RecordQueries,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : RecordRepository {
-    override suspend fun saveRecord(uri: Uri, name: String) {
-        Toast.makeText(context, "Recording saved: $name", Toast.LENGTH_SHORT).show()
+
+    override suspend fun saveRecord(uri: Uri, description: String) {
+        val time = System.currentTimeMillis()
+        val id = UUID.randomUUID().toString()
+        recordQueries.insert(
+            id = id,
+            uri = uri.toString(),
+            description = description,
+            creation_time = time
+        )
     }
+
+    override suspend fun deleteRecord(id: String) {
+        recordQueries.delete(id)
+    }
+
+    override suspend fun getById(id: String) = withContext(dispatcher) {
+        recordQueries.getById(id)
+            .executeAsOneOrNull()
+            ?.toDomain()
+    }
+
+    override fun getAllRecords(): Flow<List<Recording>> {
+        return recordQueries.getAll { id, uri, description, creationTime ->
+            Recording(
+                id = id,
+                uri = Uri.parse(uri),
+                description = description,
+                creationTime = creationTime
+            )
+        }.asFlow()
+            .mapToList(dispatcher)
+    }
+
+    private fun DbRecord.toDomain(): Recording = Recording(
+        id = id,
+        uri = Uri.parse(uri),
+        description = description,
+        creationTime = creation_time
+    )
 }

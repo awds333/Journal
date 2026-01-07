@@ -47,7 +47,6 @@ fun RecordingScreen(
         val permissionController = LocalPermissionController.current
         val scope = rememberCoroutineScope()
         var stopDialogVisible by remember { mutableStateOf(false) }
-        val currentState = state
 
         LifecycleStartEffect {
             permissionController.requestPermissionsIfNeeded()
@@ -77,7 +76,7 @@ fun RecordingScreen(
 
         CameraPreview(cameraController, modifier = Modifier.fillMaxSize())
 
-        if (currentState is RecordingState.Confirmation) {
+        (state as? RecordingState.Confirmation)?.let { currentState ->
             RecordSavingDialog(
                 name = currentState.name,
                 onNameChange = { viewModel.handleEvent(ChangeRecordingName(it)) },
@@ -93,7 +92,7 @@ fun RecordingScreen(
             isRecording = { state is RecordingState.InProgress },
             onClick = {
                 if (permissionController.hasPermissions()) {
-                    when (currentState) {
+                    when (val currentState = state) {
                         is RecordingState.Ready -> {
                             val recording = cameraController.startRecording(
                                 currentState.outputOptions,
@@ -124,16 +123,18 @@ fun RecordingScreen(
             }
         )
 
-        CameraChangeButton(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(all = 50.dp),
-            onClick = {
-                cameraController.cameraSelector =
-                    if (cameraController.cameraSelector == CameraSelector.DEFAULT_BACK_CAMERA) {
-                        CameraSelector.DEFAULT_FRONT_CAMERA
-                    } else CameraSelector.DEFAULT_BACK_CAMERA
-            }
-        )
+        if (state !is RecordingState.InProgress) {
+            CameraChangeButton(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(all = 50.dp),
+                onClick = {
+                    cameraController.cameraSelector =
+                        if (cameraController.cameraSelector == CameraSelector.DEFAULT_BACK_CAMERA) {
+                            CameraSelector.DEFAULT_FRONT_CAMERA
+                        } else CameraSelector.DEFAULT_BACK_CAMERA
+                }
+            )
+        }
     }
 }

@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.fedchanka.journal.presentation.catalogue.CatalogueScreen
+import com.fedchanka.journal.presentation.catalog.CatalogScreen
 import com.fedchanka.journal.presentation.recording.RecordingScreen
 import com.fedchanka.journal.presentation.util.ActivityPermissionController
 import com.fedchanka.journal.presentation.util.LocalPermissionController
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
                     NavHost(navController, startDestination = NavigationDestinations.Catalogue) {
                         composable<NavigationDestinations.Catalogue> {
-                            CatalogueScreen(goToRecording = {
+                            CatalogScreen(goToRecording = {
                                 navController.navigate(NavigationDestinations.Recording)
                             })
                         }

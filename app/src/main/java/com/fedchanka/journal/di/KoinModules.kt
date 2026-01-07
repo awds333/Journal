@@ -1,25 +1,44 @@
 package com.fedchanka.journal.di
 
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import com.fedchanka.journal.JournalDB
 import com.fedchanka.journal.domain.FileRepository
 import com.fedchanka.journal.data.FileRepositoryImpl
 import com.fedchanka.journal.domain.RecordRepository
 import com.fedchanka.journal.data.RecordRepositoryImpl
+import com.fedchanka.journal.domain.usecase.DeleteRecordUseCase
+import com.fedchanka.journal.presentation.catalog.CatalogViewModel
 import com.fedchanka.journal.presentation.recording.RecordingViewModel
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val koinModule: Module
     get() = module {
+        viewModelOf(::RecordingViewModel)
+        viewModelOf(::CatalogViewModel)
+
+        factoryOf(::DeleteRecordUseCase)
+
         single<FileRepository> {
             FileRepositoryImpl(
                 recordingsDirectory = androidApplication().filesDir
             )
         }
-        single<RecordRepository>{
-            RecordRepositoryImpl(androidContext())
+
+        single<RecordRepository> {
+            RecordRepositoryImpl(get())
         }
-        viewModelOf(::RecordingViewModel)
+
+        single {
+            val driver = AndroidSqliteDriver(JournalDB.Schema, androidContext(), "journal.db")
+            JournalDB(driver)
+        }
+
+        single {
+            get<JournalDB>().recordQueries
+        }
     }
