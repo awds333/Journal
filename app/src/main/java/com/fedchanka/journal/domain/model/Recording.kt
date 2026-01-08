@@ -6,5 +6,7 @@ data class Recording(
     val id: String,
     val uri: Uri,
     val description: String,
-    val creationTime: Long
+    val creationTime: Long,
+    val width: Int?,
+    val height: Int?
 )

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fedchanka.journal.domain.FileRepository
 import com.fedchanka.journal.domain.RecordRepository
+import com.fedchanka.journal.domain.usecase.SaveRecordUseCase
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +18,7 @@ import kotlinx.coroutines.launch
 
 class RecordingViewModel(
     private val fileRepository: FileRepository,
-    private val recordRepository: RecordRepository
+    private val saveRecordUseCase: SaveRecordUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<RecordingState>(RecordingState.Loading)
@@ -67,7 +68,7 @@ class RecordingViewModel(
         _state.value = RecordingState.Completed
 
         viewModelScope.launch(NonCancellable) {
-            recordRepository.saveRecord(currentState.uri, currentState.name)
+            saveRecordUseCase(currentState.uri, currentState.name)
         }
     }
 }

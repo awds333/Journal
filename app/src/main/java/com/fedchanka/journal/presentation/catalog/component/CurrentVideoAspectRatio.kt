@@ -9,9 +9,10 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
+import com.fedchanka.journal.domain.model.Recording
 
 @Composable
-fun ExoPlayer.currentVideoAspectRatio(): Float {
+fun ExoPlayer.currentVideoAspectRatio(record: Recording): Float {
     var videoSize by remember { mutableStateOf(VideoSize.UNKNOWN) }
 
     DisposableEffect(this) {
@@ -29,6 +30,10 @@ fun ExoPlayer.currentVideoAspectRatio(): Float {
     return if (videoSize.height > 0) {
         videoSize.width.toFloat() / videoSize.height
     } else {
-        1f
+        if (record.width != null && record.height != null) {
+            record.width.toFloat() / record.height
+        } else {
+            1f
+        }
     }
 }

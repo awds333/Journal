@@ -1,15 +1,19 @@
+import kotlin.Int;
+
 CREATE TABLE record (
     id TEXT PRIMARY KEY NOT NULL,
     uri TEXT NOT NULL,
     description TEXT NOT NULL,
-    creation_time INTEGER NOT NULL
+    creation_time INTEGER NOT NULL,
+    width INTEGER AS Int,
+    height INTEGER AS Int
 );
 
 CREATE INDEX record_creation_time ON record(creation_time);
 
 insert:
-INSERT INTO record(id, uri, description, creation_time)
-VALUES (?, ?, ?, ?);
+INSERT INTO record(id, uri, description, creation_time, width, height)
+VALUES (?, ?, ?, ?, ?, ?);
 
 delete:
 DELETE FROM record

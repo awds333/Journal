@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.sqldelight.driver)
     implementation(libs.sqldelight.coroutines)
+    implementation(libs.sqldelight.adapters)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.dash)

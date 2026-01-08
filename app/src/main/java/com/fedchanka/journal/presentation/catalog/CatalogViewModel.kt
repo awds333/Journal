@@ -20,7 +20,6 @@ class CatalogViewModel(
     val state = _state.onStart {
         viewModelScope.launch {
             recordRepository.getAllRecords().collect { records ->
-                println(records.size)
                 _state.value = CatalogState.Loaded(records.toPersistentList())
             }
         }

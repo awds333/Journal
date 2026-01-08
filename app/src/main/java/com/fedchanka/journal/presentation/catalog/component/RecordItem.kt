@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.PlayerSurface
 import com.fedchanka.journal.domain.model.Recording
@@ -31,15 +32,9 @@ fun RecordItem(
 ) {
     Box(
         modifier
-            .aspectRatio(player.currentVideoAspectRatio())
+            .aspectRatio(player.currentVideoAspectRatio(record))
             .clip(RoundedCornerShape(8.dp))
-            .clickable {
-                if (player.isPlaying) {
-                    player.pause()
-                } else {
-                    player.play()
-                }
-            }
+            .clickable { player.togglePlay() }
     ) {
         LaunchedEffect(record.uri) {
             player.setMediaItem(MediaItem.fromUri(record.uri))
@@ -53,17 +48,26 @@ fun RecordItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            if (record.description.isNotEmpty()) {
-                Text(
-                    text = record.description,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.padding(24.dp)
-                )
-            }
+            Text(
+                text = record.description,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(24.dp)
+            )
 
             OutlinedButton(onDelete, Modifier.padding(24.dp)) {
                 Text("Delete", color = MaterialTheme.colorScheme.onPrimary)
             }
         }
+    }
+}
+
+private fun ExoPlayer.togglePlay() {
+    if (isPlaying) {
+        pause()
+    } else {
+        if (playbackState == Player.STATE_ENDED) {
+            seekTo(0)
+        }
+        play()
     }
 }

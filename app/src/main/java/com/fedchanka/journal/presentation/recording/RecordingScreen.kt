@@ -100,6 +100,7 @@ fun RecordingScreen(
                                 ContextCompat.getMainExecutor(context)
                             ) { event ->
                                 if (event is Finalize) {
+
                                     viewModel.handleEvent(
                                         RecordingStopped(
                                             uri = event.outputResults.outputUri,
