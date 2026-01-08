@@ -1,7 +1,6 @@
 package com.fedchanka.journal.data
 
 import android.net.Uri
-import androidx.core.net.toFile
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.fedchanka.journal.RecordQueries

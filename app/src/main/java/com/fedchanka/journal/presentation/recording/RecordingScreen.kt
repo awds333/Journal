@@ -8,15 +8,11 @@ import androidx.camera.view.video.AudioConfig
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,11 +23,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fedchanka.journal.presentation.recording.component.CameraChangeButton
 import com.fedchanka.journal.presentation.recording.component.CameraPreview
 import com.fedchanka.journal.presentation.recording.component.ConfirmationDialog
-import com.fedchanka.journal.presentation.recording.component.RecordSavingDialog
 import com.fedchanka.journal.presentation.recording.component.RecordButton
+import com.fedchanka.journal.presentation.recording.component.RecordSavingDialog
 import com.fedchanka.journal.presentation.util.LifecycleStartEffect
-import com.fedchanka.journal.presentation.util.LocalPermissionController
-import kotlinx.coroutines.launch
+import com.fedchanka.journal.presentation.util.permission.LocalPermissionController
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -45,7 +40,6 @@ fun RecordingScreen(
 
         val context = LocalContext.current
         val permissionController = LocalPermissionController.current
-        val scope = rememberCoroutineScope()
         var stopDialogVisible by remember { mutableStateOf(false) }
 
         LifecycleStartEffect {
@@ -119,7 +113,7 @@ fun RecordingScreen(
                         else -> Unit
                     }
                 } else {
-                    scope.launch { permissionController.requestPermissionsIfNeeded() }
+                    permissionController.requestPermissionsIfNeeded()
                 }
             }
         )

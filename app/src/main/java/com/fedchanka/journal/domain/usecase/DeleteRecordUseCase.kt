@@ -1,9 +1,7 @@
 package com.fedchanka.journal.domain.usecase
 
-import androidx.core.net.toUri
 import com.fedchanka.journal.domain.FileRepository
 import com.fedchanka.journal.domain.RecordRepository
-import java.io.File
 
 class DeleteRecordUseCase(
     private val recordRepository: RecordRepository,

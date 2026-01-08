@@ -32,6 +32,7 @@ fun CatalogLoaded(
                 player = exoPlayerPool.loanPlayer(record.id),
                 onDelete = { onEvent(DeleteRecord(record.id)) },
                 modifier = Modifier.fillMaxWidth()
+                    .animateItem()
             )
         }
     }

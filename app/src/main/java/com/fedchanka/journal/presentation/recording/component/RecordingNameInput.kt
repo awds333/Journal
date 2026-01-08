@@ -16,6 +16,6 @@ fun RecordingNameInput(
         modifier = modifier,
         value = name,
         onValueChange = onNameChange,
-        label = { Text("Recording name") },
+        label = { Text("Record description (optional)") },
     )
 }

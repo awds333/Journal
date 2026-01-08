@@ -13,8 +13,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.fedchanka.journal.presentation.catalog.CatalogScreen
 import com.fedchanka.journal.presentation.recording.RecordingScreen
-import com.fedchanka.journal.presentation.util.ActivityPermissionController
-import com.fedchanka.journal.presentation.util.LocalPermissionController
+import com.fedchanka.journal.presentation.util.permission.ActivityPermissionController
+import com.fedchanka.journal.presentation.util.permission.LocalPermissionController
+import com.fedchanka.journal.presentation.util.permission.RecordingPermissionRationaleDialog
 import com.fedchanka.journal.ui.theme.JournalTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,6 +41,19 @@ class MainActivity : ComponentActivity() {
                             })
                         }
                         composable<NavigationDestinations.Recording> {
+                            if (permissionsController.showRationaleDialog.value) {
+                                RecordingPermissionRationaleDialog(
+                                    onConfirm = {
+                                        permissionsController.requestPermissionsIfNeeded(
+                                            informingUser = true
+                                        )
+                                    },
+                                    goBack = {
+                                        navController.popBackStack()
+                                        permissionsController.showRationaleDialog.value = false
+                                    }
+                                )
+                            }
                             val cameraController = remember {
                                 LifecycleCameraController(applicationContext).apply {
                                     setEnabledUseCases(CameraController.VIDEO_CAPTURE)
