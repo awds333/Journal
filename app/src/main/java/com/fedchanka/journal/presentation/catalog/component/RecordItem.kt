@@ -1,70 +1,69 @@
 package com.fedchanka.journal.presentation.catalog.component
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.PlayerSurface
 import com.fedchanka.journal.domain.model.Recording
 
 @Composable
-fun RecordItem(record: Recording, onDelete: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    var videoSize by remember { mutableStateOf(VideoSize.UNKNOWN) }
-
-    val player = remember {
-        ExoPlayer.Builder(context).build()
-    }
-
-    DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onVideoSizeChanged(size: VideoSize) {
-                videoSize = size
-            }
-        }
-        player.addListener(listener)
-        onDispose {
-            player.removeListener(listener)
-            player.release()
-        }
-    }
-
-    val mediaItem = remember(record.uri) {
-        MediaItem.fromUri(record.uri)
-    }
-
-    LaunchedEffect(mediaItem) {
-        player.setMediaItem(mediaItem)
-        player.prepare()
-    }
-
-    val aspectRatio = if (videoSize.height > 0) {
-        (videoSize.width.toFloat() / videoSize.height)
-    } else {
-        1f
-    }
-
-    PlayerSurface(
-        modifier = modifier
-            .aspectRatio(aspectRatio)
+fun RecordItem(
+    record: Recording,
+    player: ExoPlayer,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier
+            .aspectRatio(player.currentVideoAspectRatio())
+            .clip(RoundedCornerShape(8.dp))
             .clickable {
                 if (player.isPlaying) {
                     player.pause()
                 } else {
                     player.play()
                 }
-            },
-        player = player
-    )
+            }
+    ) {
+        LaunchedEffect(record.uri) {
+            player.setMediaItem(MediaItem.fromUri(record.uri))
+            player.prepare()
+        }
+        PlayerSurface(player, Modifier.matchParentSize())
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            if (record.description.isNotEmpty()) {
+                Text(
+                    text = record.description,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(24.dp)
+                )
+            }
+
+            OutlinedButton(onDelete, Modifier.padding(24.dp)) {
+                Text("Delete", color = MaterialTheme.colorScheme.onPrimary)
+            }
+        }
+    }
 }
